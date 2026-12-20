@@ -10,7 +10,7 @@
 
   let heading: HTMLHeadingElement;
 
-  const meta = $derived([p.role, p.status, p.date].filter(Boolean).join(" · "));
+  const meta = $derived([p.course, p.role, p.status, p.date].filter(Boolean).join(" · "));
   const links = $derived(projectLinks(p));
 
   // Follow the visitor into the detail view, unless they're typing in the terminal (`cat <project>`).
@@ -26,6 +26,7 @@
     <h3 bind:this={heading} tabindex="-1">{p.title}</h3>
     <p class="badges">
       {#if p.featured}<span class="featured">★ featured</span>{/if}
+      {#if p.course}<span class="uni">🎓 university project</span>{/if}
       {#if p.private}<span class="private">🔒 private</span>{/if}
       {#if p.github && !p.private && p.github.stars !== undefined}<span>★ {p.github.stars}</span>{/if}
       {#if p.github && !p.private && p.github.language}<span>{p.github.language}</span>{/if}
@@ -122,6 +123,10 @@
   .featured,
   .private {
     color: var(--yellow);
+  }
+
+  .uni {
+    color: var(--magenta);
   }
 
   .meta {

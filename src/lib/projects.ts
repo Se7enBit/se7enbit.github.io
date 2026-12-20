@@ -2,7 +2,7 @@
 // Components should use getProjects(), never the raw entries.
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { projects as entries, type Link, type Media, type ProjectEntry } from "../data/projects";
+import { REPO_OWNERS, projects as entries, type Link, type Media, type ProjectEntry } from "../data/projects";
 import { fetchRepos } from "./github";
 
 export type Project = {
@@ -19,6 +19,8 @@ export type Project = {
   media: Media[];
   date?: string;
   status?: ProjectEntry["status"];
+  /** University projects only: "Course, University" (shown with a 🎓 badge) */
+  course?: string;
   /** true → show the 🔒 private badge, no repo link or stats */
   private: boolean;
   /** GitHub projects only */
@@ -34,7 +36,7 @@ export type Project = {
 };
 
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const REPO_RE = /^(Se7enBit|ntua-el20014)\/[A-Za-z0-9._-]+$/;
+const REPO_RE = new RegExp(`^(${REPO_OWNERS.join("|")})/[A-Za-z0-9._-]+$`);
 const YOUTUBE_RE = /^[A-Za-z0-9_-]{11}$/;
 const PUBLIC_DIR = path.join(process.cwd(), "public");
 
@@ -68,6 +70,7 @@ async function load(): Promise<Project[]> {
       media: entry.media ?? [],
       date: entry.date,
       status: entry.status,
+      course: entry.course,
     };
 
     if (entry.source === "manual") {
@@ -127,7 +130,7 @@ function validate(list: ProjectEntry[]): string[] {
 
     if (p.source === "github") {
       if (!REPO_RE.test(p.repo ?? "")) {
-        errors.push(`${at}: repo "${p.repo}" must be "Se7enBit/<name>" or "ntua-el20014/<name>"`);
+        errors.push(`${at}: repo "${p.repo}" must be "<owner>/<name>" with an owner from REPO_OWNERS (${REPO_OWNERS.join(", ")})`);
       }
     } else if (p.source === "manual") {
       if (isBlank(p.title)) errors.push(`${at}: manual projects need a "title"`);
@@ -135,6 +138,8 @@ function validate(list: ProjectEntry[]): string[] {
     } else {
       errors.push(`${at}: source must be "github" or "manual"`);
     }
+
+    if (p.course !== undefined && isBlank(p.course)) errors.push(`${at}: "course" can't be empty (leave it out instead)`);
 
     p.links?.forEach((link, j) => {
       if (isBlank(link.label)) errors.push(`${at}: links[${j}] needs a "label"`);

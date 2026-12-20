@@ -2,6 +2,7 @@
 // Output is structured (segments), never raw HTML.
 import { profile } from "../data/profile";
 import type { WindowId } from "./desktop.svelte";
+import { demoUrl } from "./project-links";
 import type { Project } from "./projects";
 
 export type Tone = "accent" | "accent2" | "dim" | "err" | "warn" | "bold";
@@ -57,8 +58,9 @@ function findProject(arg: string, ctx: Ctx): Project | undefined {
   return ctx.projects.find((p) => p.id === id);
 }
 
+/** Where `open` goes: the live demo or written link first, then the repo. */
 function projectUrl(p: Project): string | undefined {
-  return p.github?.homepage ?? p.github?.url ?? p.links[0]?.url;
+  return p.github?.homepage ?? p.links[0]?.url ?? p.github?.url;
 }
 
 // ---------- command bodies (shared by aliases and pseudo-files) ----------
@@ -86,6 +88,7 @@ function listProjects(ctx: Ctx): Block[] {
       cmd(`cat ${p.id}`, p.id),
       " ".repeat(w - p.id.length + 2),
       p.title,
+      p.course ? dim("  [uni]") : "",
       p.private ? dim("  [private]") : "",
     ]),
     [],
@@ -107,6 +110,7 @@ function projectDetails(p: Project): Block[] {
     out.push([], ...p.longDescription.split("\n").map((l): Line => [l]));
   }
   out.push([]);
+  if (p.course) row("course", `🎓 ${p.course}`);
   if (p.role) row("role", p.role);
   if (p.status) row("status", p.status);
   if (p.date) row("date", p.date);
@@ -115,7 +119,8 @@ function projectDetails(p: Project): Block[] {
     row("repo", link(p.github.repo, p.github.url));
     const stats = [p.github.stars !== undefined ? `★ ${p.github.stars}` : "", p.github.language ?? ""].filter(Boolean);
     if (stats.length) row("stats", stats.join(" · "));
-    if (p.github.homepage) row("demo", link(p.github.homepage, p.github.homepage));
+    const demo = demoUrl(p);
+    if (demo) row("demo", link(demo, demo));
   }
   for (const l of p.links) row("link", link(l.label, l.url), dim(`  ${l.url}`));
   if (p.media.length) {
