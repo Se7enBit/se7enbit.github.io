@@ -27,10 +27,14 @@ Personal info and projects live in two files. Nothing personal is hard-coded any
 - **[`src/data/profile.ts`](src/data/profile.ts)** holds the name, bio, contact links, skills, and the neofetch rows.
 - **[`src/data/projects.ts`](src/data/projects.ts)** holds the project list. The order in the array is the display
   order. There are two kinds of entry:
-  - `source: "github"`: a public repo from `Se7enBit` or `ntua-el20014`. Its description, stars, and language are
-    fetched from the GitHub API at build time, and any field written in the file overrides the fetched one.
+  - `source: "github"`: a public repo from one of the accounts in `REPO_OWNERS` (`Se7enBit`, `ntua-el20014`, and
+    `ntua-el20114` for a shared university project). Its description, stars, and language are fetched from the
+    GitHub API at build time, and any field written in the file overrides the fetched one.
   - `source: "manual"`: private or non-GitHub work. You write every field, nothing is fetched, and the card gets a
     🔒 private badge.
+
+  Either kind can set `course` (for example `"Distributed Systems, NTUA"`) to mark a university project: it gets a
+  🎓 badge, and the course is shown in the detail view and in `cat`. Links that point to the same URL are shown once.
 
   Commented templates for both kinds are at the bottom of the file.
 

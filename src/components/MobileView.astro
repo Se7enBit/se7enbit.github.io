@@ -35,7 +35,7 @@ const view = projects.map((p) => {
   return {
     p,
     cover,
-    meta: [...stats, p.role, p.status, p.date].filter(Boolean).join(" · "),
+    meta: [...stats, p.course, p.role, p.status, p.date].filter(Boolean).join(" · "),
     links: projectLinks(p),
     long: p.longDescription && p.longDescription !== p.description ? p.longDescription : undefined,
     hasMore: Boolean(
@@ -111,8 +111,9 @@ const view = projects.map((p) => {
                   {p.title}
                   {p.featured && <span class="star"> ★</span>}
                 </h3>
-                {(p.private || meta) && (
+                {(p.private || p.course || meta) && (
                   <p class="meta">
+                    {p.course && <span class="uni">🎓 university</span>}
                     {p.private && <span class="private">🔒 private</span>}
                     {meta && <span>{meta}</span>}
                   </p>
@@ -548,6 +549,10 @@ const view = projects.map((p) => {
   .star,
   .private {
     color: var(--yellow);
+  }
+
+  .uni {
+    color: var(--magenta);
   }
 
   .meta {

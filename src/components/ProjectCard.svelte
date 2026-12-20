@@ -34,7 +34,10 @@
       <span class="tags">{#each p.tags as t, i (i)}<span class="tag">{t}</span>{/each}</span>
     {/if}
     <span class="foot">
-      {#if p.private}<span class="private">🔒 private</span>{:else if stats}<span>{stats}</span>{/if}
+      <span class="badges">
+        {#if p.course}<span class="uni" title="University project: {p.course}">🎓 uni</span>{/if}
+        {#if p.private}<span class="private">🔒 private</span>{:else if stats}<span>{stats}</span>{/if}
+      </span>
       {#if p.date}<span class="date">{p.date}</span>{/if}
     </span>
   </span>
@@ -152,7 +155,21 @@
     font-size: 0.8125rem;
   }
 
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
   .private {
     color: var(--yellow);
+  }
+
+  .uni {
+    color: var(--magenta);
+  }
+
+  .date {
+    white-space: nowrap;
   }
 </style>
